@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 export default function AdminPromos() {
+  const { token } = useAuth();
   const [promos, setPromos] = useState([]);
   const [productos, setProductos] = useState([]); 
   const [showModal, setShowModal] = useState(false);
@@ -53,6 +55,7 @@ export default function AdminPromos() {
 
     await fetch(`${API_URL}/promociones`, {
       method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
       body: formData // Nota: No se incluye Content-Type para FormData
     });
     
@@ -64,7 +67,7 @@ export default function AdminPromos() {
   const toggleEstado = async (id, estadoActual) => {
     await fetch(`${API_URL}/promociones/${id}/estado`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify({ activo: !estadoActual })
     });
     cargarDatos();
@@ -72,7 +75,7 @@ export default function AdminPromos() {
 
   const eliminar = async (id) => {
     if(!window.confirm('¿Eliminar promoción?')) return;
-    await fetch(`${API_URL}/promociones/${id}`, { method: 'DELETE' });
+    await fetch(`${API_URL}/promociones/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
     cargarDatos();
   };
 

@@ -1,17 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useSocket } from '../context/SocketContext';
 import { API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 export default function AdminOrders() {
   const { socket } = useSocket();
+  const { token } = useAuth();
+  // Las rutas de pedidos del admin exigen JWT con rol admin
+  const auth = { 'Authorization': `Bearer ${token}` };
 
   const [liveOrders, setLiveOrders] = useState([]);
   const [stats, setStats] = useState({ total: 0, ingresos: 0 });
 
   // 1. Cargar pedidos pendientes desde la Base de Datos al abrir
   useEffect(() => {
-    fetch(`${API_URL}/pedidos`)
-      .then(res => res.json())
+    fetch(`${API_URL}/pedidos`, { headers: auth })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(data => {
         if (Array.isArray(data)) {
           const pedidosFormateados = data.map(p => ({
@@ -28,7 +35,7 @@ export default function AdminOrders() {
         }
       })
       .catch(err => console.error("Error al cargar pedidos iniciales:", err));
-  }, []);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 2. Escuchar nuevos pedidos en tiempo real por WebSockets
   useEffect(() => {
@@ -60,7 +67,12 @@ export default function AdminOrders() {
   // 3. Marcar pedido como completado
   const marcarCompletado = async (id) => {
     try {
-      await fetch(`${API_URL}/pedidos/${id}/completar`, { method: 'PUT' });
+      const res = await fetch(`${API_URL}/pedidos/${id}/completar`, { method: 'PUT', headers: auth });
+      // Solo lo quitamos de la lista si el servidor confirmó el cambio
+      if (!res.ok) {
+        alert(res.status === 403 ? 'Solo un administrador puede completar pedidos' : 'No se pudo completar el pedido');
+        return;
+      }
       setLiveOrders((prev) => prev.filter(order => order.id !== id));
     } catch (err) {
       console.error("Error al completar orden:", err);

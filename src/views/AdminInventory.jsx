@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 // ⚡ IMAGEN LOCAL SVG: No hace peticiones a internet, es imposible que Opera GX la bloquee
 const noImageSvg = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23231C1A'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13px' font-weight='bold' fill='%23B0A39C'%3ESin Foto%3C/text%3E%3C/svg%3E";
 
 export default function AdminInventory() {
+  const { token } = useAuth();
   const [productos, setProductos] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -77,6 +79,7 @@ export default function AdminInventory() {
     try {
       const res = await fetch(endpoint, {
         method,
+        headers: { 'Authorization': `Bearer ${token}` }, // sin Content-Type: FormData lo pone solo
         body: formData
       });
 
@@ -95,7 +98,7 @@ export default function AdminInventory() {
     if (!window.confirm('¿Estás seguro de eliminar este producto del inventario?')) return;
 
     try {
-      const res = await fetch(`${API_URL}/productos/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/productos/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) cargarInventario();
       else alert('No se pudo eliminar el producto');
     } catch (err) {
