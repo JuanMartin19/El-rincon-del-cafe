@@ -8,6 +8,7 @@ import { SocketProvider } from './context/SocketContext';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import PwaStatus from './components/PwaStatus';
 import Home from './views/Home';
 import Catalog from './views/Catalog';
 import ProductDetail from './views/ProductDetail';
@@ -42,6 +43,7 @@ export default function App() {
       <SocketProvider>
       <ToastProvider>
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+          <PwaStatus />
           <Navbar />
           
           {/* El main necesita flex: 1 y display: flex para que el AdminLayout abarque toda la pantalla */}
