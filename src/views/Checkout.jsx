@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useEsMovil from '../hooks/useEsMovil';
 import { useNavigate } from 'react-router-dom';
 import { showToast } from '../components/ToastProvider';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +11,7 @@ const STEPS = ['Entrega', 'Pago', 'Confirmación'];
 const noImageSvg = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23231C1A'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13px' font-weight='bold' fill='%23B0A39C'%3ESin Foto%3C/text%3E%3C/svg%3E";
 
 export default function Checkout() {
+  const esMovil = useEsMovil();
   const navigate = useNavigate();
   const { isAutenticado, token, usuario } = useAuth();
   const { socket } = useSocket();
@@ -223,9 +225,9 @@ export default function Checkout() {
 
   return (
     <div style={s.root}>
-      <div style={s.header}>
+      <div style={esMovil ? { ...s.header, padding: '32px 5% 24px' } : s.header}>
         <div style={s.eyebrow}>— Finalizar compra</div>
-        <h1 style={s.title}>Checkout</h1>
+        <h1 style={esMovil ? { ...s.title, fontSize: 36 } : s.title}>Checkout</h1>
       </div>
 
       <div style={s.stepper}>
@@ -240,17 +242,17 @@ export default function Checkout() {
               }}>
                 {idx < step ? '✓' : idx + 1}
               </div>
-              <span style={{ ...s.stepLabel, color: idx <= step ? '#D4A373' : '#B0A39C' }}>{label}</span>
+              {(!esMovil || idx === step) && <span style={{ ...s.stepLabel, color: idx <= step ? '#D4A373' : '#B0A39C' }}>{label}</span>}
             </div>
             {idx < STEPS.length - 1 && (
-              <div style={{ ...s.stepLine, background: idx < step ? '#D4A373' : '#3A2E2A' }} />
+              <div style={{ ...s.stepLine, ...(esMovil ? { margin: '0 8px' } : {}), background: idx < step ? '#D4A373' : '#3A2E2A' }} />
             )}
           </React.Fragment>
         ))}
       </div>
 
-      <div style={s.layout}>
-        <div style={s.formArea}>
+      <div style={esMovil ? { ...s.layout, gridTemplateColumns: '1fr', margin: '20px 4%' } : s.layout}>
+        <div style={esMovil ? { ...s.formArea, padding: '24px 16px' } : s.formArea}>
 
           {step === 0 && (
             <div style={s.formCard}>

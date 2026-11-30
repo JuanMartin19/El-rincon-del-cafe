@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import useEsMovil from '../hooks/useEsMovil';
 import { useNavigate } from "react-router-dom";
 import Fuse from "fuse.js";
 import { showToast } from "../components/ToastProvider";
@@ -9,6 +10,7 @@ const CATEGORIES = ["Todos", "Caliente", "Frío", "Postres"];
 const noImageSvg = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23231C1A'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13px' font-weight='bold' fill='%23B0A39C'%3ESin Foto%3C/text%3E%3C/svg%3E";
 
 export default function Catalog() {
+  const esMovil = useEsMovil();
   const navigate = useNavigate();
   const { isAutenticado, token } = useAuth();
 
@@ -117,8 +119,8 @@ export default function Catalog() {
         <p style={s.heroSub}>Encuentra tu bebida y acompañamiento ideal con los mejores precios</p>
       </div>
 
-      <div style={s.layout}>
-        <aside style={s.sidebar}>
+      <div style={esMovil ? { ...s.layout, flexDirection: 'column' } : s.layout}>
+        <aside style={esMovil ? { ...s.sidebar, width: '100%', minWidth: 0, borderRight: 'none', borderBottom: '1px solid #3A2E2A', padding: '24px 0' } : s.sidebar}>
           <div style={s.sidebarLabel}>Filtros</div>
           <div style={s.filterGroup}>
             <div style={s.filterTitle}>Buscar</div>
@@ -138,7 +140,7 @@ export default function Catalog() {
           </div>
         </aside>
 
-        <main style={s.catalogArea}>
+        <main style={esMovil ? { ...s.catalogArea, padding: '24px 0' } : s.catalogArea}>
           <div style={s.catalogHeader}>
             <span style={s.catalogTitle}>Catálogo</span>
             <span style={s.catalogCount}><span style={s.catalogCountNum}>{filteredProducts.length}</span> opciones</span>

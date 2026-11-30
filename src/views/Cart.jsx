@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useEsMovil from '../hooks/useEsMovil';
 import { useNavigate } from 'react-router-dom';
 import { showToast } from '../components/ToastProvider';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +9,7 @@ const fmt = (n) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigi
 const noImageSvg = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23231C1A'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13px' font-weight='bold' fill='%23B0A39C'%3ESin Foto%3C/text%3E%3C/svg%3E";
 
 export default function Cart() {
+  const esMovil = useEsMovil();
   const navigate = useNavigate();
   const { isAutenticado, token } = useAuth();
   const [items, setItems] = useState([]);
@@ -159,9 +161,9 @@ export default function Cart() {
 
   return (
     <div style={s.page}>
-      <div style={s.header}>
+      <div style={esMovil ? { ...s.header, padding: '32px 5% 24px' } : s.header}>
         <div style={s.eyebrow}>— Mi pedido</div>
-        <h1 style={s.title}>Carrito</h1>
+        <h1 style={esMovil ? { ...s.title, fontSize: 36 } : s.title}>Carrito</h1>
         <span style={s.count}>
           <span style={s.countNum}>{items.reduce((a, i) => a + i.qty, 0)}</span> artículos
         </span>
@@ -176,7 +178,7 @@ export default function Cart() {
           </button>
         </div>
       ) : (
-        <div style={s.layout}>
+        <div style={esMovil ? { ...s.layout, gridTemplateColumns: '1fr', margin: '20px 4%' } : s.layout}>
           <div style={s.itemsList}>
             {items.map((item, idx) => (
               <CartItem
@@ -186,6 +188,7 @@ export default function Cart() {
                 onIncrease={() => updateQty(item.id, +1)}
                 onDecrease={() => updateQty(item.id, -1)}
                 onRemove={() => remove(item.id)}
+                esMovil={esMovil}
               />
             ))}
 
@@ -239,20 +242,20 @@ export default function Cart() {
   );
 }
 
-function CartItem({ item, index, onIncrease, onDecrease, onRemove }) {
+function CartItem({ item, index, onIncrease, onDecrease, onRemove, esMovil }) {
   const [hovered, setHovered] = useState(false);
   const servidorBase = API_URL.replace('/api', '');
   const imageUrl = item.image ? (item.image.startsWith('http') ? item.image : `${servidorBase}${item.image}`) : noImageSvg;
 
   return (
     <div
-      style={{ ...s.item, background: hovered ? '#111' : '#0F0F0F' }}
+      style={{ ...s.item, ...(esMovil ? { flexWrap: 'wrap', gap: 12, padding: '16px 12px' } : {}), background: hovered ? '#111' : '#0F0F0F' }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div style={s.itemNum} aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-      <img src={imageUrl} alt={item.name} style={s.itemImg} onError={(e) => { if (e.target.src !== noImageSvg) e.target.src = noImageSvg; }} />
-      <div style={s.itemInfo}>
+      {!esMovil && <div style={s.itemNum} aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>}
+      <img src={imageUrl} alt={item.name} style={esMovil ? { ...s.itemImg, width: 56, height: 56 } : s.itemImg} onError={(e) => { if (e.target.src !== noImageSvg) e.target.src = noImageSvg; }} />
+      <div style={esMovil ? { ...s.itemInfo, flex: '1 1 calc(100% - 68px)' } : s.itemInfo}>
         <div style={s.itemBrand}>{item.category}</div>
         <div style={s.itemName}>{item.name}</div>
         <div style={s.itemSize}>{item.type}</div>
@@ -262,7 +265,7 @@ function CartItem({ item, index, onIncrease, onDecrease, onRemove }) {
         <span style={s.qtyNum}>{item.qty}</span>
         <button onClick={onIncrease} style={s.qtyBtn}>+</button>
       </div>
-      <div style={s.itemPrice}>{fmt(item.price * item.qty)}</div>
+      <div style={esMovil ? { ...s.itemPrice, minWidth: 0, marginLeft: 'auto' } : s.itemPrice}>{fmt(item.price * item.qty)}</div>
       <button onClick={onRemove} style={s.removeBtn} title="Eliminar">✕</button>
     </div>
   );
