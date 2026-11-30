@@ -6,12 +6,28 @@ import { API_URL } from '../config';
 export default function Navbar() {
   // ⚡ 1. TODOS LOS HOOKS ARRIBA (Obligatorio en React para que no crashee)
   const [menuOpen, setMenuOpen] = useState(false);
+  // C4 responsivo: en pantallas angostas se muestra el botón ☰ y el resto va al cajón
+  const [esMovil, setEsMovil] = useState(() => window.matchMedia?.('(max-width: 820px)').matches ?? false);
   const [favCount, setFavCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
   
   const navigate = useNavigate();
   const location = useLocation(); 
   const { isAutenticado, usuario, logout, token } = useAuth();
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 820px)');
+    if (!mq) return;
+    const alCambiar = (e) => {
+      setEsMovil(e.matches);
+      if (!e.matches) setMenuOpen(false);
+    };
+    mq.addEventListener('change', alCambiar);
+    return () => mq.removeEventListener('change', alCambiar);
+  }, []);
+
+  // Al navegar a otra página se cierra el cajón
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     // Si es administrador, no necesitamos consultar carrito ni favoritos
@@ -79,7 +95,7 @@ export default function Navbar() {
         RINCÓN DEL<span style={s.logoAccent}>CAFÉ</span>
       </button>
 
-      <div style={s.centerLinks}>
+      {!esMovil && <div style={s.centerLinks}>
         {navLinks.map(({ to, label }) => (
           <NavLink
             key={to}
@@ -94,15 +110,15 @@ export default function Navbar() {
             {label}
           </NavLink>
         ))}
-      </div>
+      </div>}
 
       <div style={s.rightActions}>
-        <NavLink to="/favorites" title="Favoritos" style={({ isActive }) => ({ ...s.iconBtn, color: isActive ? '#D4A373' : '#B0A39C' })}>
+        {!esMovil && <NavLink to="/favorites" title="Favoritos" style={({ isActive }) => ({ ...s.iconBtn, color: isActive ? '#D4A373' : '#B0A39C' })}>
           <div style={s.iconWrapper}>
             <HeartIcon />
             {favCount > 0 && <span style={s.badge}>{favCount}</span>}
           </div>
-        </NavLink>
+        </NavLink>}
 
         <NavLink to="/cart" title="Carrito" style={({ isActive }) => ({ ...s.iconBtn, color: isActive ? '#D4A373' : '#B0A39C' })}>
           <div style={s.iconWrapper}>
@@ -111,9 +127,9 @@ export default function Navbar() {
           </div>
         </NavLink>
 
-        <div style={s.divider} />
+        {!esMovil && <div style={s.divider} />}
 
-        {isAutenticado ? (
+        {!esMovil && (isAutenticado ? (
           <>
             <span style={s.authLink}>Hola, {usuario?.nombre?.split(' ')[0]}</span>
             <button onClick={handleLogout} style={{ ...s.registerBtn, border: 'none', cursor: 'pointer' }}>Salir</button>
@@ -123,15 +139,20 @@ export default function Navbar() {
             <NavLink to="/login" style={s.authLink}>Entrar</NavLink>
             <NavLink to="/register" style={({ isActive }) => ({ ...s.registerBtn, background: isActive ? '#C59364' : '#D4A373' })}>Registro</NavLink>
           </>
-        )}
+        ))}
       </div>
 
-      <button style={s.hamburger} onClick={() => setMenuOpen((o) => !o)}>
+      <button
+        style={{ ...s.hamburger, display: esMovil ? 'flex' : 'none' }}
+        onClick={() => setMenuOpen((o) => !o)}
+        aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+        aria-expanded={menuOpen}
+      >
         {menuOpen ? <CloseIcon /> : <MenuIcon />}
       </button>
 
       {/* Menú Móvil (Drawer) */}
-      {menuOpen && (
+      {esMovil && menuOpen && (
         <div style={s.drawer}>
           {navLinks.map(({ to, label }) => (
             <NavLink key={to} to={to} end onClick={() => setMenuOpen(false)} style={({ isActive }) => ({ ...s.drawerLink, color: isActive ? '#D4A373' : '#F9F6F0' })}>
@@ -186,7 +207,7 @@ const s = {
   divider: { width: 1, height: 20, background: '#3A2E2A' },
   authLink: { textDecoration: 'none', fontSize: 13, fontWeight: 500, color: '#B0A39C', transition: 'color 0.2s', textTransform: 'uppercase', letterSpacing: '0.05em' },
   registerBtn: { textDecoration: 'none', fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#16110F', background: '#D4A373', padding: '8px 16px', borderRadius: '6px', transition: 'background 0.2s' },
-  hamburger: { display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: '#F9F6F0', marginLeft: 'auto', padding: 0 },
+  hamburger: { display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: '#F9F6F0', marginLeft: 0, padding: 4, alignItems: 'center' },
   drawer: { position: 'absolute', top: 64, left: 0, right: 0, background: '#16110F', borderBottom: '1px solid #3A2E2A', display: 'flex', flexDirection: 'column', padding: '16px 5% 20px', gap: 0 },
   drawerLink: { textDecoration: 'none', fontSize: 14, fontWeight: 500, padding: '12px 0', borderBottom: '1px solid #231C1A', transition: 'color 0.2s', alignItems: 'center' },
   drawerBadge: { background: '#D4A373', color: '#16110F', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: '10px' },
